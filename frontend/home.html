@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FibroVision AI | Advanced Fibroid Detection</title>
+    <meta name="description"
+        content="State-of-the-art AI-powered fibroid detection using ultrasound image analysis. Fast, accurate, and reliable results.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #F06292;
+            --primary-light: #FCE4EC;
+            --primary-dark: #C2185B;
+            --accent: #FF80AB;
+            --bg: #FFF9FA;
+            --text-dark: #2D3436;
+            --text-light: #636E72;
+            --white: #FFFFFF;
+            --glass: rgba(255, 255, 255, 0.7);
+            --shadow: 0 8px 32px 0 rgba(240, 98, 146, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            background: radial-gradient(circle at 80% 20%, #FFF0F5 0%, var(--bg) 40%),
+                radial-gradient(circle at 20% 80%, #FCE4EC 0%, var(--bg) 40%);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 900px;
+            padding: 1rem 2rem;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+
+        .btn-logout {
+            background: var(--text-dark);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-logout:hover { background: var(--primary-dark); }
+
+        /* --- Hero Section --- */
+        .hero { min-height: 100vh; display: flex; align-items: center; padding: 0 5%; padding-top: 100px; position: relative; }
+        .hero-content { flex: 1.2; z-index: 2; }
+        .hero h1 { font-size: clamp(2rem, 4.2vw, 4rem); font-family: 'Playfair Display', serif; line-height: 1.1; margin-bottom: 1.5rem; overflow: hidden; }
+        .hero h1 span { display: block; color: var(--primary); }
+        .hero p { font-size: 1.1rem; color: var(--text-light); max-width: 500px; margin-bottom: 2.5rem; }
+        .hero-btns { display: flex; gap: 1.5rem; }
+
+        .btn-cta {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(240, 98, 146, 0.3);
+            display: inline-block;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(240, 98, 146, 0.4);
+        }
+
+        .hero-visual { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
+        .medical-orbit { position: relative; width: 400px; height: 400px; }
+
+        .central-element {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 180px; height: 180px;
+            background: var(--white); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 50px rgba(240, 98, 146, 0.2);
+            z-index: 3; border: 8px solid var(--primary-light);
+            overflow: hidden;
+        }
+
+        .central-element svg { width: 70%; height: auto; animation: pulse 4s infinite ease-in-out; }
+        .orbit-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border: 1px dashed rgba(240, 98, 146, 0.2); border-radius: 50%; }
+        .icons-wrapper { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .orbit-icon { position: absolute; width: 50px; height: 50px; background: var(--white); border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow); color: var(--primary); transition: all 0.3s ease; pointer-events: auto; }
+        .orbit-icon:hover { transform: scale(1.2); background: var(--primary); color: var(--white); }
+
+        /* --- Sections --- */
+        section { padding: 80px 5%; max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        .section-header h2 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--text-dark); margin-bottom: 1rem; }
+
+        .upload-demo {
+            border: 2px dashed var(--primary-light); border-radius: 40px; padding: 60px 40px; text-align: center;
+            background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(10px); max-width: 700px; margin: 0 auto;
+            transition: all 0.3s;
+        }
+        .upload-demo:hover { border-color: var(--primary); background: var(--white); }
+
+        /* --- RESTORED ORIGINAL RESULT UI --- */
+        #resultsContainer { display: none; margin-top: 1.25rem; width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+        .result-card-premium { background: var(--white); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--primary-light); }
+        .result-header { background: var(--primary); padding: 0.75rem; text-align: center; }
+        .result-header h2 { color: var(--white); font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.3px; }
+        
+        .result-body { display: grid; grid-template-columns: 1fr 0.95fr; gap: 1rem; padding: 1rem; }
+        .preview-box { text-align: left; }
+        .preview-box h3 { font-size: 0.78rem; color: var(--text-light); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+        .main-scan-img { width: 100%; max-height: 280px; object-fit: contain; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); border: 1px solid var(--primary-light); }
+        
+        .stats-box { display: flex; flex-direction: column; gap: 0.6rem; }
+        .confidence-label { font-size: 0.9rem; font-weight: 600; color: var(--text-dark); }
+        .confidence-value { color: var(--primary); font-size: 1.1rem; font-weight: 700; margin-left: 6px; }
+        
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+        .metric-item { background: var(--bg); padding: 0.65rem; border-radius: 12px; border: 1px solid var(--primary-light); }
+        .metric-item .label { font-size: 0.72rem; color: var(--text-light); margin-bottom: 0.25rem; }
+        .metric-item .val { font-size: 0.9rem; font-weight: 700; color: var(--text-dark); }
+        
+        .figo-box { background: var(--primary-light); padding: 0.75rem; border-radius: 12px; text-align: center; color: var(--primary-dark); }
+        .figo-box .label { font-size: 0.72rem; font-weight: 600; margin-bottom: 0.3rem; opacity: 0.7; text-transform: uppercase; }
+        .figo-box .val { font-size: 0.9rem; font-weight: 700; }
+        
+        .btn-download-full { background: var(--primary); color: var(--white); width: 100%; padding: 0.75rem; border-radius: 12px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s; margin-top: 0.25rem; text-decoration: none; }
+        .btn-download-full:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-save-profile { background: var(--text-dark); color: var(--white); width: 100%; padding: 0.7rem; border-radius: 12px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.3s; margin-top: 0.4rem; }
+        .btn-save-profile:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-save-profile:disabled { background: #b3b8ba; cursor: not-allowed; transform: none; }
+        .save-status { text-align: center; color: var(--primary-dark); font-size: 0.78rem; font-weight: 600; min-height: 1rem; margin-top: 0.4rem; }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.4rem;
+            margin-top: 0.5rem;
+        }
+        .feature-card {
+            background: var(--white);
+            border-radius: 24px;
+            border: 1px solid var(--primary-light);
+            padding: 2rem 1.8rem;
+            box-shadow: 0 10px 30px rgba(240, 98, 146, 0.05);
+        }
+        .feature-card h3 {
+            color: var(--primary);
+            font-size: 2rem;
+            line-height: 1;
+            margin-bottom: 0.8rem;
+        }
+        .feature-card h4 {
+            color: var(--text-dark);
+            font-size: 1.35rem;
+            margin-bottom: 0.8rem;
+        }
+        .feature-card p { color: var(--text-light); }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.4rem;
+        }
+        .step-card {
+            background: var(--white);
+            border-radius: 24px;
+            border: 1px solid var(--primary-light);
+            padding: 2rem 1.6rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(240, 98, 146, 0.05);
+        }
+        .step-card .step-number {
+            font-size: 3.4rem;
+            color: var(--primary);
+            line-height: 1;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            opacity: 0.75;
+        }
+        .footer-block {
+            text-align: center;
+            padding: 2rem 0 3rem;
+        }
+        .footer-block p {
+            color: var(--primary-dark);
+            font-weight: 500;
+            margin-top: 0.7rem;
+        }
+
+        #loadingState { display: none; text-align: center; margin-top: 3rem; }
+        .rotate { animation: rot 1s linear infinite; } @keyframes rot { to {transform: rotate(360deg);} }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        @media (max-width: 768px) {
+            .result-body { grid-template-columns: 1fr; }
+            .hero { flex-direction: column; text-align: center; padding-top: 150px; }
+            .hero h1 { margin-top: 2rem; }
+            .hero-btns { justify-content: center; }
+            .features-grid { grid-template-columns: 1fr; }
+            .step-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="home.html" class="logo"><i data-lucide="activity"></i> FibroVision AI</a>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a onclick="scrollToSection('detection')">Detection</a>
+            <a href="analytics.html">Analytics</a>
+            <a href="profile.html">Profile</a>
+            <button onclick="handleLogout()" class="btn-logout">Logout</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Empowering Women Health <span>With AI Precision</span></h1>
+            <p>Advanced fibroid detection using deep learning on ultrasound images. Experience 99% diagnostic confidence with instant analysis.</p>
+            <div class="hero-btns">
+                <a onclick="scrollToSection('detection')" class="btn-cta">Analyze Scan</a>
+                <a href="profile.html" style="color: var(--text-dark); text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                    Patient Records <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="medical-orbit">
+                <div class="orbit-ring"></div>
+                <div class="central-element">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 85C50 85 85 75 85 45C85 15 50 15 50 15C50 15 15 15 15 45C15 75 50 85 50 85Z"
+                            stroke="#F06292" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="42" cy="40" r="8" fill="#F06292" fill-opacity="0.3" />
+                        <circle cx="58" cy="50" r="5" fill="#F06292" fill-opacity="0.5" />
+                    </svg>
+                </div>
+                <!-- RESTORED 8 ICONS ORBIT -->
+                <div class="icons-wrapper">
+                    <div class="orbit-icon"><i data-lucide="heart"></i></div>
+                    <div class="orbit-icon"><i data-lucide="droplet"></i></div>
+                    <div class="orbit-icon"><i data-lucide="ambulance"></i></div>
+                    <div class="orbit-icon"><i data-lucide="plus"></i></div>
+                    <div class="orbit-icon"><i data-lucide="pill"></i></div>
+                    <div class="orbit-icon"><i data-lucide="syringe"></i></div>
+                    <div class="orbit-icon"><i data-lucide="stethoscope"></i></div>
+                    <div class="orbit-icon"><i data-lucide="activity"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="features-grid">
+            <div class="feature-card">
+                <h4>Smart Upload</h4>
+                <p>Our platform utilizes secure, multi-threaded upload protocols specifically optimized for medical image formats, ensuring data integrity.</p>
+            </div>
+            <div class="feature-card">
+                <h4>AI Analysis</h4>
+                <p>Leveraging state-of-the-art Convolutional Neural Networks (CNNs), our engine detects subtle tissue variations and vascular patterns characteristic of fibroid growth.</p>
+            </div>
+            <div class="feature-card">
+                <h4>Instant Report</h4>
+                <p>Advanced diagnostic summaries provide localized heatmaps and probability scores, enabling clinicians to make faster, data-driven decisions with 92% accuracy.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="detection">
+        <div class="section-header">
+            <h2>Instant Detection</h2>
+            <p>Upload your scan for immediate AI processing.</p>
+        </div>
+
+        <div class="upload-demo" id="upload-container">
+            <i data-lucide="upload-cloud" style="width: 60px; height: 60px; color: var(--primary); margin-bottom: 1.5rem;"></i>
+            <h3>Drop Scan Image Here</h3>
+            <p style="color: var(--text-light); margin-bottom: 2rem;">Support for PNG, JPG and DICOM formats</p>
+            <label class="btn-cta" style="cursor: pointer;">
+                Browse Files
+                <input type="file" id="fileInp" style="display: none;" onchange="handleFileUpload(event)">
+            </label>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingState">
+            <div style="width: 50px; height: 50px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; margin: 0 auto;" class="rotate"></div>
+            <p style="margin-top: 1.5rem; font-weight: 600; color: var(--primary-dark);">AI Engine Processing...</p>
+        </div>
+
+        <!-- RESTORED ORIGINAL RESULTS UI -->
+        <div id="resultsContainer">
+            <div class="result-card-premium">
+                <div class="result-header">
+                    <h2 id="resultStatus">Fibroid detected</h2>
+                </div>
+                <div class="result-body">
+                    <div class="preview-box">
+                        <h3>Detection Preview</h3>
+                        <img id="bboxImage" src="" class="main-scan-img" alt="Result Scan">
+                        <div style="text-align: center; margin-top: 0.75rem;">
+                            <a onclick="resetUpload()" style="color: var(--text-light); text-decoration: underline; font-size: 0.9rem; cursor: pointer;">Analyze Another Scan</a>
+                        </div>
+                    </div>
+                    <div class="stats-box">
+                        <div>
+                            <span class="confidence-label">Confidence:</span>
+                            <span id="confValue" class="confidence-value">--</span>
+                        </div>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <p class="label">Length</p>
+                                <p id="lengthVal" class="val">--</p>
+                            </div>
+                            <div class="metric-item">
+                                <p class="label">Width</p>
+                                <p id="widthVal" class="val">--</p>
+                            </div>
+                            <div class="metric-item">
+                                <p class="label">Area</p>
+                                <p id="areaVal" class="val">--</p>
+                            </div>
+                            <div class="metric-item">
+                                <p class="label">Grade</p>
+                                <p id="gradeVal" class="val">--</p>
+                            </div>
+                        </div>
+
+                        <div class="figo-box" id="figoContainer">
+                            <p class="label">FIGO Classification</p>
+                            <p id="figoVal" class="val">--</p>
+                        </div>
+
+                        <a id="downloadPdfBtn" href="#" target="_blank" class="btn-download-full">
+                            <i data-lucide="download"></i> Download Full PDF Report
+                        </a>
+                        <button id="saveProfileBtn" class="btn-save-profile" onclick="saveCurrentAnalysis()">
+                            Save to Profile
+                        </button>
+                        <p id="saveStatus" class="save-status"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <div class="section-header">
+            <h2>How It Works</h2>
+        </div>
+        <div class="step-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Upload scan</h3>
+                <p style="margin-top: 8px; font-size: 0.92rem; color: var(--text-light);">Securely transmit your imaging data using our interface for immediate processing.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>AI processing</h3>
+                <p style="margin-top: 8px; font-size: 0.92rem; color: var(--text-light);">Our AI engine identifies and segments tissue anomalies with pixel-level precision.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>View results</h3>
+                <p style="margin-top: 8px; font-size: 0.92rem; color: var(--text-light);">Receive a complete diagnostic report with volumetric analysis and localized mapping.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-block">
+        <a href="home.html" class="logo" style="justify-content: center;">
+            <i data-lucide="activity"></i> FibroVision AI
+        </a>
+        <p>&copy; 2026 Medical Imaging Solutions. All rights reserved.</p>
+    </div>
+
+    <script>
+        const API_BASE = `http://${window.location.hostname}:5000`;
+        lucide.createIcons();
+        let isAnalyzing = false;
+        let isSaving = false;
+        const LAST_RESULT_KEY = "fibrovision_last_result";
+
+        function toNumber(value, fallback = 0) {
+            const n = Number(value);
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        async function setProtectedImage(imgEl, relativeUrl) {
+            if (!relativeUrl) return;
+            const imgRes = await fetch(`${API_BASE}${relativeUrl}`, { credentials: 'include' });
+            if (!imgRes.ok) throw new Error("Failed to load result image");
+            const blob = await imgRes.blob();
+            imgEl.src = URL.createObjectURL(blob);
+        }
+
+        async function renderAnalysisResult(data) {
+            document.getElementById('loadingState').style.display = 'none';
+            const resultsDiv = document.getElementById('resultsContainer');
+
+            document.getElementById('resultStatus').innerText = data.status || "Analysis Result";
+            document.getElementById('confValue').innerText = (toNumber(data.confidence) * 100).toFixed(1) + "%";
+            if (data.bbox_url) await setProtectedImage(document.getElementById('bboxImage'), data.bbox_url);
+            if (data.pdf_url) document.getElementById('downloadPdfBtn').href = API_BASE + data.pdf_url;
+            document.getElementById('saveStatus').innerText = "";
+            const saveBtn = document.getElementById('saveProfileBtn');
+            const alreadySaved = Boolean(data.record_id) || data.already_saved === true;
+            saveBtn.disabled = alreadySaved;
+            saveBtn.style.display = alreadySaved ? "none" : "block";
+
+            const statusNormalized = (data.status || "").trim().toLowerCase();
+            const isPositive = statusNormalized === "fibroid detected";
+
+            if (isPositive) {
+                document.getElementById('lengthVal').innerText = toNumber(data.length_cm).toFixed(2) + " cm";
+                document.getElementById('widthVal').innerText = toNumber(data.width_cm).toFixed(2) + " cm";
+                document.getElementById('areaVal').innerText = toNumber(data.area_cm2).toFixed(2) + " cm²";
+                document.getElementById('gradeVal').innerText = data.grade || "N/A";
+                document.getElementById('figoVal').innerText = data.figo || "N/A";
+                document.getElementById('figoContainer').style.display = 'block';
+            } else {
+                if (!data.bbox_url && data.record_id) {
+                    await setProtectedImage(document.getElementById('bboxImage'), `/record/image/${data.record_id}`);
+                }
+                document.getElementById('lengthVal').innerText = "--";
+                document.getElementById('widthVal').innerText = "--";
+                document.getElementById('areaVal').innerText = "--";
+                document.getElementById('gradeVal').innerText = "Clear";
+                document.getElementById('figoVal').innerText = "--";
+                document.getElementById('figoContainer').style.display = 'none';
+            }
+
+            document.getElementById('upload-container').style.display = 'none';
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // One-time session check on load
+        (async () => {
+            try {
+                const res = await fetch(`${API_BASE}/user_info`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.authenticated) window.location.href = 'login.html';
+                initAnimations();
+                const cached = sessionStorage.getItem(LAST_RESULT_KEY);
+                if (cached) {
+                    try {
+                        await renderAnalysisResult(JSON.parse(cached));
+                    } catch (e) {
+                        console.error("Failed to restore cached result:", e);
+                    }
+                }
+            } catch (e) { window.location.href = 'login.html'; }
+        })();
+
+        async function handleLogout() {
+            await fetch(`${API_BASE}/logout`, { credentials: 'include' });
+            window.location.href = 'login.html';
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetUpload() {
+            sessionStorage.removeItem(LAST_RESULT_KEY);
+            document.getElementById('fileInp').value = "";
+            document.getElementById('upload-container').style.display = 'block';
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('saveStatus').innerText = "";
+            scrollToSection('detection');
+        }
+
+        async function saveCurrentAnalysis() {
+            if (isSaving) return;
+            const cached = sessionStorage.getItem(LAST_RESULT_KEY);
+            if (!cached) return alert("No analysis available to save.");
+            const parsed = JSON.parse(cached);
+            if (parsed.record_id || parsed.already_saved === true) {
+                document.getElementById('saveProfileBtn').style.display = 'none';
+                document.getElementById('saveStatus').innerText = "Already saved in profile.";
+                return;
+            }
+            if (!parsed.analysis_token) return alert("This result cannot be saved. Please analyze again.");
+
+            isSaving = true;
+            const saveBtn = document.getElementById('saveProfileBtn');
+            const saveStatus = document.getElementById('saveStatus');
+            saveBtn.disabled = true;
+            saveBtn.innerText = "Saving...";
+            saveStatus.innerText = "";
+
+            try {
+                const res = await fetch(`${API_BASE}/analysis/save`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ analysis_token: parsed.analysis_token })
+                });
+                if (!res.ok) throw new Error("Failed to save");
+                const saved = await res.json();
+
+                const merged = { ...parsed, ...saved, already_saved: true };
+                sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify(merged));
+                await renderAnalysisResult(merged);
+                saveStatus.innerText = "Saved to profile successfully.";
+            } catch (err) {
+                console.error(err);
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Save to Profile";
+                saveStatus.innerText = "Could not save. Try again.";
+                alert("Failed to save this analysis to profile.");
+            } finally {
+                isSaving = false;
+            }
+        }
+
+        async function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (isAnalyzing) return;
+            isAnalyzing = true;
+
+            document.getElementById('upload-container').style.display = 'none';
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+
+            const fd = new FormData();
+            fd.append("file", file);
+
+            try {
+                const res = await fetch(`${API_BASE}/analyze`, { method: 'POST', body: fd, credentials: 'include' });
+                if (!res.ok) throw new Error("Analysis failed");
+                const data = await res.json();
+                sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify(data));
+                await renderAnalysisResult(data);
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('resultsContainer').style.display = 'block';
+                alert(`Analysis rendering issue: ${err.message}`);
+            } finally {
+                isAnalyzing = false;
+                document.getElementById('saveProfileBtn').innerText = "Save to Profile";
+            }
+        }
+
+        function initAnimations() {
+            const icons = document.querySelectorAll('.orbit-icon');
+            const iconsWrapper = document.querySelector('.icons-wrapper');
+            const radius = 160;
+
+            icons.forEach((icon, i) => {
+                const angle = (i / icons.length) * Math.PI * 2 - Math.PI/2;
+                gsap.set(icon, { left: '50%', top: '50%', x: Math.cos(angle) * radius - 25, y: Math.sin(angle) * radius - 25 });
+            });
+
+            gsap.to(iconsWrapper, { rotation: 360, duration: 30, repeat: -1, ease: 'none' });
+            icons.forEach(icon => gsap.to(icon, { rotation: -360, duration: 30, repeat: -1, ease: 'none' }));
+        }
+    </script>
+</body>
+</html>

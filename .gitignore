@@ -1,0 +1,6 @@
+models/
+datasets/
+fibroid_env/
+.vscode/
+backend/__pycache__/
+notebooks/

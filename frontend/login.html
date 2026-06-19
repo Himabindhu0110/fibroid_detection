@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | FibroVision AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #F06292;
+            --primary-light: #FCE4EC;
+            --primary-dark: #C2185B;
+            --bg: #FFF9FA;
+            --text-dark: #2D3436;
+            --white: #FFFFFF;
+            --shadow: 0 8px 32px 0 rgba(240, 98, 146, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body {
+            background: radial-gradient(circle at 80% 20%, #FFF0F5 0%, var(--bg) 40%), radial-gradient(circle at 20% 80%, #FCE4EC 0%, var(--bg) 40%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .auth-container {
+            background: var(--white);
+            padding: 3.5rem;
+            border-radius: 40px;
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid var(--primary-light);
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); margin-bottom: 2rem; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-dark); font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 1rem 1.5rem; border-radius: 15px; border: 2px solid var(--primary-light); background: var(--bg); font-size: 1rem; transition: all 0.3s; }
+        .form-group input:focus { outline: none; border-color: var(--primary); background: var(--white); box-shadow: 0 0 0 4px rgba(240, 98, 146, 0.1); }
+        .auth-btn { background: var(--primary); color: var(--white); width: 100%; padding: 1.1rem; border-radius: 15px; border: none; font-weight: 700; font-size: 1.1rem; cursor: pointer; margin-top: 1rem; transition: all 0.3s; }
+        .auth-btn:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(240, 98, 146, 0.3); }
+        .switch { margin-top: 1.5rem; color: var(--text-dark); font-size: 0.95rem; }
+        .switch a { color: var(--primary); text-decoration: none; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <a href="#" class="logo"><i data-lucide="activity"></i> FibroVision AI</a>
+        
+        <div id="login-view">
+            <h2 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Welcome Back</h2>
+            <form onsubmit="handleAuth(event, 'login')">
+                <div class="form-group"><label>Username</label><input type="text" id="l-user" required placeholder="youraccount"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="l-pass" required placeholder="••••••••"></div>
+                <button type="submit" class="auth-btn">Sign In</button>
+            </form>
+            <p class="switch">New patient? <a onclick="toggleView()">Create an account</a></p>
+        </div>
+
+        <div id="signup-view" style="display: none;">
+            <h2 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Create Account</h2>
+            <form onsubmit="handleAuth(event, 'signup')">
+                <div class="form-group"><label>Full Name</label><input type="text" id="s-name" required placeholder="John Doe"></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group"><label>Age</label><input type="number" id="s-age" required placeholder="25"></div>
+                    <div class="form-group"><label>Gender</label>
+                        <select id="s-gender" required style="width: 100%; padding: 1rem 1.5rem; border-radius: 15px; border: 2px solid var(--primary-light); background: var(--bg); font-size: 1rem;">
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label>Blood Group</label><input type="text" id="s-blood" required placeholder="A+"></div>
+                <div class="form-group"><label>Username</label><input type="text" id="s-user" required placeholder="johndoe123"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="s-email" required placeholder="john@example.com"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="s-pass" required placeholder="••••••••"></div>
+                <button type="submit" class="auth-btn">Sign Up</button>
+            </form>
+            <p class="switch">Already have an account? <a onclick="toggleView()">Sign in</a></p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:5000";
+        lucide.createIcons();
+
+        function toggleView() {
+            const l = document.getElementById('login-view'), s = document.getElementById('signup-view');
+            l.style.display = l.style.display === 'none' ? 'block' : 'none';
+            s.style.display = s.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function handleAuth(e, type) {
+            e.preventDefault();
+            const url = type === 'login' ? `${API_BASE}/login` : `${API_BASE}/signup`;
+            const payload = type === 'login' 
+                ? { username: document.getElementById('l-user').value, password: document.getElementById('l-pass').value }
+                : { 
+                    full_name: document.getElementById('s-name').value,
+                    age: document.getElementById('s-age').value,
+                    gender: document.getElementById('s-gender').value,
+                    blood_group: document.getElementById('s-blood').value,
+                    username: document.getElementById('s-user').value,
+                    email: document.getElementById('s-email').value,
+                    password: document.getElementById('s-pass').value
+                  };
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (type === 'login') window.location.href = 'home.html';
+                    else { alert("Signup successful! Please login."); toggleView(); }
+                } else { alert(data.error); }
+            } catch (e) { alert("Server connection failed."); }
+        }
+
+        (async () => {
+            try {
+                const res = await fetch(`${API_BASE}/user_info`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.authenticated) window.location.href = 'home.html';
+            } catch (e) {}
+        })();
+    </script>
+</body>
+</html>

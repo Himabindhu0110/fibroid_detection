@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FibroVision AI | Analytics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+    --primary: #F06292;
+    --primary-light: #FCE4EC;
+    --primary-dark: #C2185B;
+    --bg: #FFF9FA;
+    --text-dark: #2D3436;
+    --text-light: #636E72;
+    --white: #FFFFFF;
+    --glass: rgba(255,255,255,0.7);
+    --shadow: 0 8px 32px rgba(240,98,146,0.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Outfit', sans-serif; }
+
+body {
+    background: radial-gradient(circle at 80% 20%, #FFF0F5 0%, var(--bg) 40%),
+                radial-gradient(circle at 20% 80%, #FCE4EC 0%, var(--bg) 40%);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+/* NAVBAR (same as home) */
+nav {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 95%;
+    max-width: 900px;
+    padding: 1rem 2rem;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+    z-index: 1000;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.btn-logout {
+    background: var(--text-dark);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: 0.3s;
+}
+.btn-logout:hover { background: var(--primary-dark); }
+
+/* SECTION */
+section {
+    padding: 130px 5% 60px;
+    max-width: 100%;
+    margin: auto;
+}
+
+/* CARDS */
+.card {
+    background: var(--white);
+    border-radius: 25px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--primary-light);
+}
+
+.dual-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.chart-wrap-sm {
+    width: 100%;
+    height: 260px;
+}
+
+/* TITLES */
+h1 {
+    font-family: 'Playfair Display', serif;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--text-light);
+    margin-bottom: 30px;
+}
+
+h2 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+/* ANALYSIS TEXT */
+.analysis {
+    text-align: center;
+    color: var(--text-light);
+    margin-top: 15px;
+}
+
+@media (max-width: 960px) {
+    .dual-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+    <a href="home.html" class="logo"><i data-lucide="activity"></i> FibroVision AI</a>
+    <div class="nav-links">
+        <a href="home.html">Home</a>
+        <a href="home.html#detection">Detection</a>
+        <a href="analytics.html" style="color: var(--primary); font-weight: 700;">Analytics</a>
+        <a href="profile.html">Profile</a>
+        <button onclick="handleLogout()" class="btn-logout">Logout</button>
+    </div>
+</nav>
+
+<section>
+
+<h1>Analytics Dashboard</h1>
+<p class="subtitle">Monthly trends and year-over-year fibroid detection insights.</p>
+
+<div class="card">
+    <h2>Year-wise Line Plots</h2>
+    <div class="dual-grid">
+        <div class="chart-wrap-sm"><canvas id="line2025"></canvas></div>
+        <div class="chart-wrap-sm"><canvas id="line2024"></canvas></div>
+        <div class="chart-wrap-sm"><canvas id="line2023"></canvas></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Trendlines (2025 / 2024 / 2023)</h2>
+    <div class="chart-wrap-sm"><canvas id="combinedLine"></canvas></div>
+    <div class="analysis">
+        Year-over-year pattern comparison across 2025, 2024 and 2023.
+    </div>
+</div>
+
+<div class="card">
+    <h2>2025 vs 2024 vs 2023 (Bar Plot)</h2>
+    <div class="chart-wrap-sm"><canvas id="combinedBar"></canvas></div>
+</div>
+
+<div class="card">
+    <h2>2025 Cases</h2>
+    <div class="chart-wrap-sm"><canvas id="bar2025"></canvas></div>
+</div>
+
+<div class="card">
+    <h2>2024 Cases</h2>
+    <div class="chart-wrap-sm"><canvas id="bar2024"></canvas></div>
+</div>
+
+<div class="card">
+    <h2>2023 Cases</h2>
+    <div class="chart-wrap-sm"><canvas id="bar2023"></canvas></div>
+</div>
+
+</section>
+
+<script>
+
+lucide.createIcons();
+const API_BASE = `http://${window.location.hostname}:5000`;
+
+async function handleLogout() {
+    await fetch(`${API_BASE}/logout`, { credentials: 'include' });
+    window.location.href = 'login.html';
+}
+
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const data2025 = [140,155,148,170,162,185,178,195,188,205,198,215];
+const data2024 = [120,135,128,150,142,160,155,170,165,180,175,190];
+const data2023 = [98,112,106,121,115,132,127,141,136,149,145,158];
+
+const babyPink = "#F06292";
+
+const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true } }
+};
+
+// SAME COLOR FOR INDIVIDUAL
+function createBar(id, data, label) {
+    new Chart(document.getElementById(id), {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [{
+                label,
+                data: data,
+                backgroundColor: babyPink
+            }]
+        },
+        options: options
+    });
+}
+
+function createLine(id, data, label, color) {
+    new Chart(document.getElementById(id), {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label,
+                data,
+                borderColor: color,
+                backgroundColor: "rgba(240,98,146,0.1)",
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: options
+    });
+}
+
+createBar("bar2025", data2025, "2025");
+createBar("bar2024", data2024, "2024");
+createBar("bar2023", data2023, "2023");
+createLine("line2025", data2025, "2025", "#C2185B");
+createLine("line2024", data2024, "2024", "#F06292");
+createLine("line2023", data2023, "2023", "#F8BBD0");
+
+// COMBINED BAR (SHADES)
+new Chart(document.getElementById("combinedBar"), {
+    type: 'bar',
+    data: {
+        labels: months,
+        datasets: [
+            { label: "2025", data: data2025, backgroundColor: "rgba(240,98,146,0.9)" },
+            { label: "2024", data: data2024, backgroundColor: "rgba(240,98,146,0.7)" },
+            { label: "2023", data: data2023, backgroundColor: "rgba(240,98,146,0.5)" }
+        ]
+    },
+    options: options
+});
+
+// LINE GRAPH (SHADES)
+new Chart(document.getElementById("combinedLine"), {
+    type: 'line',
+    data: {
+        labels: months,
+        datasets: [
+            { label: "2025", data: data2025, borderColor: "#C2185B", tension: 0.4 },
+            { label: "2024", data: data2024, borderColor: "#F06292", tension: 0.4 },
+            { label: "2023", data: data2023, borderColor: "#F8BBD0", tension: 0.4 }
+        ]
+    },
+    options: options
+});
+
+</script>
+</body>
+</html>

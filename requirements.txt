@@ -1,0 +1,14 @@
+flask-sqlalchemy
+flask-login
+bcrypt
+tensorflow==2.15.0
+opencv-python
+numpy
+pandas
+matplotlib
+scikit-learn
+pillow
+flask
+seaborn
+notebook
+reportlab

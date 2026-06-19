@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FibroVision AI | Advanced Fibroid Detection</title>
+    <meta name="description"
+        content="State-of-the-art AI-powered fibroid detection using ultrasound image analysis. Fast, accurate, and reliable results.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #F06292;
+            --primary-light: #FCE4EC;
+            --primary-dark: #C2185B;
+            --accent: #FF80AB;
+            --bg: #FFF9FA;
+            --text-dark: #2D3436;
+            --text-light: #636E72;
+            --white: #FFFFFF;
+            --glass: rgba(255, 255, 255, 0.7);
+            --shadow: 0 8px 32px 0 rgba(240, 98, 146, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background: radial-gradient(circle at 80% 20%, #FFF0F5 0%, var(--bg) 40%),
+                radial-gradient(circle at 20% 80%, #FCE4EC 0%, var(--bg) 40%);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 600px;
+            padding: 1rem 2rem;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .profile-link {
+            display: flex;
+            align-items: center;
+            color: var(--text-dark);
+            transition: color 0.3s;
+        }
+
+        .profile-link:hover {
+            color: var(--primary);
+        }
+
+        .profile-link svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .btn-cta {
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(240, 98, 146, 0.3);
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(240, 98, 146, 0.4);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 5%;
+            padding-top: 100px;
+            position: relative;
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 2;
+        }
+
+
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-family: 'Playfair Display', serif;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .hero h1 span {
+            display: block;
+            color: var(--primary);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-visual {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* The central visual based on the user's image */
+        .medical-orbit {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .central-element {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px rgba(240, 98, 146, 0.2);
+            z-index: 3;
+            border: 8px solid var(--primary-light);
+            overflow: hidden;
+        }
+
+        .central-element svg,
+        .central-element img {
+            width: 70%;
+            height: auto;
+            filter: drop-shadow(0 5px 15px rgba(240, 98, 146, 0.2));
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            height: 320px;
+            border: 1px dashed rgba(240, 98, 146, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .icons-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .orbit-icon {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow);
+            color: var(--primary);
+            transition: all 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .orbit-icon:hover {
+            transform: scale(1.2);
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Floating decoration objects */
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--primary-light);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        /* --- Sections --- */
+        section {
+            padding: 100px 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        /* --- How It Works --- */
+        .process-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .process-card {
+            background: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 30px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            border: 1px solid var(--primary-light);
+            cursor: pointer;
+        }
+
+        .process-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow);
+        }
+
+        .process-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-light);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem;
+            color: var(--primary);
+        }
+
+        /* --- Updated Features Section --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(240, 98, 146, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* --- Updated How It Works Section --- */
+        .step-card {
+            background: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(240, 98, 146, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .step-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .step-card h3 {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin-top: 0.5rem;
+        }
+
+        /* --- Animations --- */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* --- Upload Area (Visual Placeholder) --- */
+        .upload-demo {
+            border: 2px dashed var(--primary-light);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            margin: 0 auto;
+            transition: all 0.3s;
+        }
+
+        .upload-demo:hover {
+            border-color: var(--primary);
+            background: var(--white);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-btns {
+                justify-content: center;
+            }
+
+            .medical-orbit {
+                width: 300px;
+                height: 300px;
+            }
+
+            .central-element {
+                width: 130px;
+                height: 130px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <nav>
+        <a href="#" class="logo">
+            <i data-lucide="activity"></i>
+            FibroVision AI
+        </a>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#detection">Detection</a>
+            <a href="#contact">Contact</a>
+            <a href="#profile" class="profile-link"><i data-lucide="user-circle"></i></a>
+        </div>
+    </nav>
+
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+    <div class="blob" style="bottom: 20%; left: -100px; background: #FFD1DC;"></div>
+
+    <section class="hero">
+        <div class="hero-content">
+
+            <h1>Empowering Health <span>With AI Accuracy</span></h1>
+            <p>Advanced fibroid detection using deep learning on ultrasound images. Experience 98.4% diagnostic
+                confidence with instant analysis.</p>
+            <div class="hero-btns">
+                <a href="#detection" class="btn-cta">Analyze Ultrasound</a>
+                <a href="#about"
+                    style="color: var(--text-dark); text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                    Learn More <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="medical-orbit">
+                <div class="orbit-ring"></div>
+                <div class="central-element">
+                    <!-- Placeholder SVG for uterus/fibroid concept -->
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 85C50 85 85 75 85 45C85 15 50 15 50 15C50 15 15 15 15 45C15 75 50 85 50 85Z"
+                            stroke="#F06292" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="42" cy="40" r="8" fill="#F06292" fill-opacity="0.3" />
+                        <circle cx="58" cy="50" r="5" fill="#F06292" fill-opacity="0.5" />
+                    </svg>
+                </div>
+                <!-- Orbiting icons wrapper -->
+                <div class="icons-wrapper">
+                    <div class="orbit-icon"><i data-lucide="heart"></i></div>
+                    <div class="orbit-icon"><i data-lucide="droplet"></i></div>
+                    <div class="orbit-icon"><i data-lucide="ambulance"></i></div>
+                    <div class="orbit-icon"><i data-lucide="plus"></i></div>
+                    <div class="orbit-icon"><i data-lucide="pill"></i></div>
+                    <div class="orbit-icon"><i data-lucide="syringe"></i></div>
+                    <div class="orbit-icon"><i data-lucide="stethoscope"></i></div>
+                    <div class="orbit-icon"><i data-lucide="activity"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Smart Upload</h3>
+                <p>Our platform utilizes secure, multi-threaded upload protocols specifically optimized for
+                    high-resolution DICOM and medical image formats, ensuring data integrity.</p>
+            </div>
+            <div class="feature-card">
+                <h3>AI Analysis</h3>
+                <p>Leveraging state-of-the-art Convolutional Neural Networks (CNNs), our engine detects subtle tissue
+                    variations and vascular patterns characteristic of fibroid growth.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Instant Report</h3>
+                <p>Advanced diagnostic summaries provide localized heatmaps and probability scores, enabling clinicians
+                    to make faster, data-driven decisions with 98% accuracy.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="detection">
+        <div class="section-header">
+            <h2>Instant Detection</h2>
+            <p>Upload your ultrasound scan for immediate AI processing.</p>
+        </div>
+
+        <div class="upload-demo">
+            <i data-lucide="upload-cloud"
+                style="width: 60px; height: 60px; color: var(--primary); margin-bottom: 1rem;"></i>
+            <h3>Drop Scan Image Here</h3>
+            <p>Support for PNG, JPG and DICOM formats</p>
+            <br>
+            <label class="btn-cta" style="display: inline-block; cursor: pointer;">
+                Browse Files
+                <input type="file" style="display: none;">
+            </label>
+        </div>
+    </section>
+
+    <section id="how-it-works">
+        <div class="section-header">
+            <h2>How It Works</h2>
+        </div>
+
+        <div class="process-container">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Upload scan</h3>
+                <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-light);">Securely transmit your imaging
+                    data using our HIPAA-compliant interface for immediate processing.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>AI processing</h3>
+                <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-light);">Our proprietary neural engine
+                    identifies and segments tissue anomalies with pixel-level precision.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>View results</h3>
+                <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-light);">Receive a comprehensive
+                    diagnostic report featuring volumetric analysis and localized tissue mapping.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer style="padding: 50px 5%; text-align: center;">
+        <a href="#" class="logo" style="justify-content: center; margin-bottom: 1rem;">
+            <i data-lucide="activity"></i>
+            FibroVision AI
+        </a>
+        <p style="color: var(--primary-dark); font-weight: 500;">&copy; 2026 Medical Imaging Solutions. All rights
+            reserved.</p>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Entrance
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+        tl.from(".hero h1", { y: 100, duration: 1.2, delay: 0 })
+            .to(".hero p", { opacity: 1, y: 0, duration: 1, delay: -0.5 })
+            .to(".hero-btns", { opacity: 1, y: 0, duration: 1, delay: -0.5 })
+            .to(".medical-orbit", { opacity: 1, scale: 1, duration: 1.5, ease: "elastic.out(1, 0.5)", delay: -1 });
+
+        // Stable Center Orbit Animation
+        const icons = document.querySelectorAll('.orbit-icon');
+        const iconsWrapper = document.querySelector('.icons-wrapper');
+        const radius = 160;
+
+        // Position icons in a circle initially
+        icons.forEach((icon, index) => {
+            const angle = (index / icons.length) * Math.PI * 2;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+
+            // Offset by wrapper center (which is top-left of icons-wrapper effectively)
+            // But since icons-wrapper is 100% and centered in medical-orbit, 
+            // we should set them relative to the center of medical-orbit (400px/2)
+            gsap.set(icon, {
+                left: '50%',
+                top: '50%',
+                x: x - (icon.offsetWidth / 2 || 25),
+                y: y - (icon.offsetHeight / 2 || 25)
+            });
+        });
+
+        // Revolving animation for the icons-wrapper ONLY
+        gsap.to(iconsWrapper, {
+            rotation: 360,
+            duration: 30,
+            repeat: -1,
+            ease: "none",
+            transformOrigin: "center center"
+        });
+
+        // Counter-rotate icons to keep them upright
+        icons.forEach((icon) => {
+            gsap.to(icon, {
+                rotation: -360,
+                duration: 30,
+                repeat: -1,
+                ease: "none",
+                transformOrigin: "center center"
+            });
+
+            // Floating pulse
+            gsap.to(icon, {
+                scale: 1.1,
+                duration: 2,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                delay: Math.random() * 2
+            });
+        });
+
+        // Scroll Reveal Animations
+        gsap.from(".process-card", {
+            scrollTrigger: {
+                trigger: ".process-container",
+                start: "top 80%",
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2
+        });
+
+        gsap.from(".upload-demo", {
+            scrollTrigger: {
+                trigger: ".upload-demo",
+                start: "top 85%",
+            },
+            scale: 0.9,
+            opacity: 0,
+            duration: 1
+        });
+
+    </script>
+</body>
+
+</html>
